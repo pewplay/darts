@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Darts",
+  "description": "Throw darts at a regulation board: play 501 against the CPU, practise 301 or go Around the Clock. Free darts game in your browser.",
+  "about": "Darts puts a full-size regulation dartboard on a cork wall under a warm pub spotlight, complete with metal wires, sisal fibres and a chalk scoreboard. Every segment scores exactly as it does on a real board: the thin outer ring doubles a number, the inner ring triples it, and the bullseye is worth 50.\n\nAiming feels like holding a real dart. Drag to move the sight and you will notice your hand drifting gently. Keep your finger still and the wobble settles down for a moment, but hold too long and your arm starts to tire. Release to throw.\n\nIn 501 you race a CPU opponent from 501 down to exactly zero, and the final dart must land in a double. Pick a pub player, a league regular or a pro who loves the treble twenty. The 301 solo mode is perfect for practice, and Around the Clock asks you to hit every number from 1 to 20 in order and then the bull.",
+  "howToPlay": "Drag over the board to aim and release to throw; hold still for a moment to steady your hand. Each turn has three darts. In 501 and 301 subtract your score from the total and finish on exactly zero; in 501 the last dart must be a double.",
+  "controls": [
+    {
+      "input": "Drag",
+      "action": "Aim the dart"
+    },
+    {
+      "input": "Release",
+      "action": "Throw"
+    },
+    {
+      "input": "Arrow keys and Space",
+      "action": "Aim and throw with the keyboard"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Hold still for about half a second before releasing: that is when your hand is steadiest.",
+    "Treble 20 scores the most, but treble 19 is a safer target if you keep missing left.",
+    "In 501, leave yourself an even number like 32 or 40 to finish on a double.",
+    "Going below zero, or landing on 1, is a bust and the whole turn is cancelled."
+  ],
+  "faq": [
+    {
+      "question": "Is Darts free to play?",
+      "answer": "Yes. Darts is free and runs in your browser, with no download or account needed."
+    },
+    {
+      "question": "What does bust mean?",
+      "answer": "If a turn would take you below zero, leave you on 1, or reach zero without a double in 501, it is a bust and your score goes back to what it was at the start of the turn."
+    },
+    {
+      "question": "How is the board scored?",
+      "answer": "Each number scores its value, the outer thin ring doubles it, the inner ring triples it, the green outer bull is 25 and the red bullseye is 50."
+    }
+  ],
+  "category": "Sports",
+  "tags": [
+    "darts",
+    "501",
+    "pub game",
+    "sports",
+    "aim"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}

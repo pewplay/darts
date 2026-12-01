@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Darts</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #1b130c; --accent: #e8423a; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Darts game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Drag over the board to aim and release to throw; hold still for a moment to steady your hand. Each turn has three darts. In 501 and 301 subtract your score from the total and finish on exactly zero; in 501 the last dart must be a double.", "controls": [{"input": "Drag", "action": "Aim the dart"}, {"input": "Release", "action": "Throw"}, {"input": "Arrow keys and Space", "action": "Aim and throw with the keyboard"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Hold still for about half a second before releasing: that is when your hand is steadiest.", "Treble 20 scores the most, but treble 19 is a safer target if you keep missing left.", "In 501, leave yourself an even number like 32 or 40 to finish on a double.", "Going below zero, or landing on 1, is a bust and the whole turn is cancelled."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
