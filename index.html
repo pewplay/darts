@@ -1,36 +1,117 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b130c">
   <title>Darts</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #1b130c; --accent: #e8423a; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Darts game area"></canvas>
+  <!-- Original PewPlay darts mark: a regulation board with a coral
+       dart in the bull and a blue dart in treble twenty. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-darts" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#241812"/>
+        <circle cx="50" cy="50" r="44" fill="#141414"/>
+        <circle cx="50" cy="50" r="38" fill="#e9dcb8"/>
+        <path d="M50 12a38 38 0 0 1 22.3 11.1L50 50z" fill="#1c1a17"/>
+        <path d="M72.3 23.1A38 38 0 0 1 87.4 43.4L50 50z" fill="#1c1a17" opacity=".0"/>
+        <circle cx="50" cy="50" r="30" fill="none" stroke="#c8281f" stroke-width="5" stroke-dasharray="11.8 11.8"/>
+        <circle cx="50" cy="50" r="30" fill="none" stroke="#1f7a3c" stroke-width="5" stroke-dasharray="11.8 11.8" stroke-dashoffset="11.8"/>
+        <circle cx="50" cy="50" r="17" fill="none" stroke="#c8281f" stroke-width="4" stroke-dasharray="6.7 6.7"/>
+        <circle cx="50" cy="50" r="17" fill="none" stroke="#1f7a3c" stroke-width="4" stroke-dasharray="6.7 6.7" stroke-dashoffset="6.7"/>
+        <circle cx="50" cy="50" r="9" fill="#1f7a3c"/>
+        <circle cx="50" cy="50" r="4.5" fill="#c8281f"/>
+        <g transform="rotate(38 50 50)"><rect x="49" y="50" width="2.4" height="26" fill="#d9dde3"/><path d="M44 76h12l-3 9h-6z" fill="#e8423a"/></g>
+        <g transform="rotate(24 50 27)"><rect x="49" y="27" width="2.2" height="20" fill="#d9dde3"/><path d="M45 47h10l-2.5 8h-5z" fill="#2f7de1"/></g>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <canvas id="game" role="img" aria-label="Dartboard on a cork wall with a chalk scoreboard. Drag to aim, hold still for a moment to steady your hand, then release to throw. Three darts per turn; in 501 finish on exactly zero with a double."></canvas>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+
+    <div id="corner" class="hidden">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-darts"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Darts</h1>
+            <p class="pp-start-lead">A regulation board, a steady hand and three darts per turn. Drag to aim, hold still to calm the wobble, release to throw — 501, finish on a double.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241812"/><circle cx="80" cy="45" r="40" fill="#141414"/><circle cx="80" cy="45" r="34" fill="#e9dcb8"/><circle cx="80" cy="45" r="27" fill="none" stroke="#c8281f" stroke-width="4.5" stroke-dasharray="10.6 10.6"/><circle cx="80" cy="45" r="27" fill="none" stroke="#1f7a3c" stroke-width="4.5" stroke-dasharray="10.6 10.6" stroke-dashoffset="10.6"/><circle cx="80" cy="45" r="15" fill="none" stroke="#c8281f" stroke-width="3.5" stroke-dasharray="5.9 5.9"/><circle cx="80" cy="45" r="15" fill="none" stroke="#1f7a3c" stroke-width="3.5" stroke-dasharray="5.9 5.9" stroke-dashoffset="5.9"/><circle cx="80" cy="45" r="8" fill="#1f7a3c"/><circle cx="80" cy="45" r="4" fill="#c8281f"/><g transform="rotate(38 80 45)"><rect x="79" y="45" width="2.2" height="22" fill="#d9dde3"/><path d="M74.5 67h11l-2.8 8h-5.4z" fill="#e8423a"/></g><rect x="8" y="8" width="38" height="16" rx="8" fill="#161622"/><text x="27" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <h2 class="pp-mode-title">501 vs Computer</h2>
+            <p class="pp-mode-text">Race the CPU to zero, finish on a double. Three levels.</p>
+            <div class="pp-seg" role="group" aria-label="Computer level">
+              <button class="seg-btn lvl" type="button" data-level="0">Pub</button>
+              <button class="seg-btn lvl" type="button" data-level="1">League</button>
+              <button class="seg-btn lvl" type="button" data-level="2">Pro</button>
+            </div>
+            <button id="btn-cpu" class="pp-btn primary" type="button">Throw</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241812"/><circle cx="80" cy="45" r="40" fill="#141414"/><circle cx="80" cy="45" r="34" fill="#e9dcb8"/><circle cx="80" cy="45" r="27" fill="none" stroke="#c8281f" stroke-width="4.5" stroke-dasharray="10.6 10.6"/><circle cx="80" cy="45" r="27" fill="none" stroke="#1f7a3c" stroke-width="4.5" stroke-dasharray="10.6 10.6" stroke-dashoffset="10.6"/><circle cx="80" cy="45" r="15" fill="none" stroke="#c8281f" stroke-width="3.5" stroke-dasharray="5.9 5.9"/><circle cx="80" cy="45" r="15" fill="none" stroke="#1f7a3c" stroke-width="3.5" stroke-dasharray="5.9 5.9" stroke-dashoffset="5.9"/><circle cx="80" cy="45" r="8" fill="#1f7a3c"/><circle cx="80" cy="45" r="4" fill="#c8281f"/><g transform="rotate(38 80 45)"><rect x="79" y="45" width="2.2" height="22" fill="#d9dde3"/><path d="M74.5 67h11l-2.8 8h-5.4z" fill="#e8423a"/></g><g transform="rotate(20 80 18)"><rect x="79" y="18" width="2.2" height="20" fill="#d9dde3"/><path d="M75 38h10l-2.5 8h-5z" fill="#2f7de1"/></g><circle cx="24" cy="76" r="9" fill="#161622"/><text x="24" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">1</text><rect x="122" y="67" width="18" height="18" rx="5" fill="#161622"/><text x="131" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">2</text></svg>
+            <h2 class="pp-mode-title">501 · 2 players</h2>
+            <p class="pp-mode-text">Alternate turns on one device, coral against blue.</p>
+            <button id="btn-duo" class="pp-btn primary" type="button">Throw</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#16283c"/><circle cx="80" cy="52" r="34" fill="#141414"/><circle cx="80" cy="52" r="29" fill="#e9dcb8"/><circle cx="80" cy="52" r="23" fill="none" stroke="#c8281f" stroke-width="4" stroke-dasharray="9 9"/><circle cx="80" cy="52" r="23" fill="none" stroke="#1f7a3c" stroke-width="4" stroke-dasharray="9 9" stroke-dashoffset="9"/><circle cx="80" cy="52" r="7" fill="#1f7a3c"/><circle cx="80" cy="52" r="3.5" fill="#c8281f"/><g transform="rotate(38 80 52)"><rect x="79" y="52" width="2" height="19" fill="#d9dde3"/><path d="M75.5 71h9l-2.3 7h-4.4z" fill="#e8423a"/></g><path d="M58 16a30 30 0 0 1 44 0M66 23a18 18 0 0 1 28 0" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg>
+            <h2 class="pp-mode-title">501 · Online</h2>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match.</p>
+            <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241812"/><circle cx="80" cy="45" r="40" fill="#141414"/><circle cx="80" cy="45" r="34" fill="#e9dcb8"/><circle cx="80" cy="45" r="27" fill="none" stroke="#c8281f" stroke-width="4.5" stroke-dasharray="10.6 10.6"/><circle cx="80" cy="45" r="27" fill="none" stroke="#1f7a3c" stroke-width="4.5" stroke-dasharray="10.6 10.6" stroke-dashoffset="10.6"/><circle cx="80" cy="45" r="15" fill="none" stroke="#c8281f" stroke-width="3.5" stroke-dasharray="5.9 5.9"/><circle cx="80" cy="45" r="15" fill="none" stroke="#1f7a3c" stroke-width="3.5" stroke-dasharray="5.9 5.9" stroke-dashoffset="5.9"/><circle cx="80" cy="45" r="8" fill="#1f7a3c"/><circle cx="80" cy="45" r="4" fill="#c8281f"/><path d="M80 5a40 40 0 1 1-28 12" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><path d="M46 10l7 8-11 1z" fill="#ffd23f"/></svg>
+            <h2 class="pp-mode-title">Practice</h2>
+            <p class="pp-mode-text">301 solo, or Around the Clock 1 to 20 and the bull.</p>
+            <div class="pp-seg" role="group" aria-label="Practice game">
+              <button class="seg-btn prac" type="button" data-practice="0">301 Solo</button>
+              <button class="seg-btn prac" type="button" data-practice="1">Clock</button>
+            </div>
+            <button id="btn-solo" class="pp-btn primary" type="button">Throw</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-darts"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Darts</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script>window.PP_INFO = {"howToPlay": "Drag over the board to aim and release to throw; hold still for a moment to steady your hand. Each turn has three darts. In 501 and 301 subtract your score from the total and finish on exactly zero; in 501 the last dart must be a double.", "controls": [{"input": "Drag", "action": "Aim the dart"}, {"input": "Release", "action": "Throw"}, {"input": "Arrow keys and Space", "action": "Aim and throw with the keyboard"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Hold still for about half a second before releasing: that is when your hand is steadiest.", "Treble 20 scores the most, but treble 19 is a safer target if you keep missing left.", "In 501, leave yourself an even number like 32 or 40 to finish on a double.", "Going below zero, or landing on 1, is a bust and the whole turn is cancelled."]};</script>
-  <script src="kit.js"></script>
-  <script src="art.js"></script>
+  <script src="multiplayer/firebase-config.js"></script>
+  <script src="multiplayer/pewplay-mp.js"></script>
+  <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

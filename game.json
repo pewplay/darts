@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Darts",
-  "description": "Throw darts at a regulation board: play 501 against the CPU, practise 301 or go Around the Clock. Free darts game in your browser.",
-  "about": "Darts puts a full-size regulation dartboard on a cork wall under a warm pub spotlight, complete with metal wires, sisal fibres and a chalk scoreboard. Every segment scores exactly as it does on a real board: the thin outer ring doubles a number, the inner ring triples it, and the bullseye is worth 50.\n\nAiming feels like holding a real dart. Drag to move the sight and you will notice your hand drifting gently. Keep your finger still and the wobble settles down for a moment, but hold too long and your arm starts to tire. Release to throw.\n\nIn 501 you race a CPU opponent from 501 down to exactly zero, and the final dart must land in a double. Pick a pub player, a league regular or a pro who loves the treble twenty. The 301 solo mode is perfect for practice, and Around the Clock asks you to hit every number from 1 to 20 in order and then the bull.",
+  "description": "Throw darts at a regulation board: play 501 vs the computer, a friend or online, practise 301 or go Around the Clock. Free darts game in your browser.",
+  "about": "Darts puts a full-size regulation dartboard on a cork wall under a warm pub spotlight, complete with metal wires, sisal fibres and a chalk scoreboard. Every segment scores exactly as it does on a real board: the thin outer ring doubles a number, the inner ring triples it, and the bullseye is worth 50.\n\nAiming feels like holding a real dart. Drag to move the sight and you will notice your hand drifting gently. Keep your finger still and the wobble settles down for a moment, but hold too long and your arm starts to tire. Release to throw.\n\nIn 501 you race from 501 down to exactly zero, and the final dart must land in a double. Play a pub player, a league regular or a pro who loves the treble twenty, share one device with a friend, or play online with a code or a quick match. The 301 solo mode is perfect for practice, and Around the Clock asks you to hit every number from 1 to 20 in order and then the bull.",
   "howToPlay": "Drag over the board to aim and release to throw; hold still for a moment to steady your hand. Each turn has three darts. In 501 and 301 subtract your score from the total and finish on exactly zero; in 501 the last dart must be a double.",
   "controls": [
     {
@@ -40,6 +40,10 @@
     {
       "question": "How is the board scored?",
       "answer": "Each number scores its value, the outer thin ring doubles it, the inner ring triples it, the green outer bull is 25 and the red bullseye is 50."
+    },
+    {
+      "question": "Can I play Darts with a friend?",
+      "answer": "Yes. Two players can alternate turns on one device, or play 501 online with a six-character code or a quick match. You can also play against the computer at three levels."
     }
   ],
   "category": "Sports",
@@ -48,16 +52,17 @@
     "501",
     "pub game",
     "sports",
-    "aim"
+    "aim",
+    "multiplayer"
   ],
   "author": "PewPlay",
-  "playMode": "SinglePlayer",
+  "playMode": "Both",
   "orientation": "any",
-  "cover": "cover.jpg",
+  "cover": "cover.png",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
   ],
   "added": "2026-12-01",
   "draft": false
