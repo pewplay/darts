@@ -1,7 +1,8 @@
 /* ================================================================
    DARTS — PewPlay original
    A regulation dartboard on a cork wall under a warm spotlight,
-   chalk scoreboard, metal wires and sisal fibres. Drag to aim:
+   metal wires and sisal fibres; chalk scoreboard up top, mode
+   panel top-left, red fullscreen top-right, mini ping bottom-left online. Drag to aim:
    your hand drifts, holding still steadies it for a moment, then
    the arm tires. Release to throw, three darts per turn.
    501 vs Computer (Pub / League / Pro), 501 with 2 players on one
@@ -24,7 +25,10 @@
   var ctx = canvas.getContext('2d');
   var startEl = document.getElementById('start');
   var overlayEl = document.getElementById('overlay');
-  var cornerEl = document.getElementById('corner');
+  var hudModeEl = document.getElementById('hud-mode');
+  var scoreEl = document.getElementById('scoreboard');
+  var pingEl = document.getElementById('ping'), pingMsEl = document.getElementById('ping-ms');
+  var btnPause = document.getElementById('btn-pause'), btnFs = document.getElementById('btn-fullscreen');
   var recordEl = document.getElementById('record');
   var srEl = document.getElementById('sr-status');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -589,7 +593,7 @@
     lastPeerSeen = performance.now(); lastPeerBeat = 0; beatTimer = 0;
     store('mode', 0); store('played', (store('played') || 0) + 1);
     startEl.classList.add('hidden');
-    cornerEl.classList.remove('hidden');
+    syncChrome();
     hidePanel();
     newMatch(0);                 /* host throws first; rematch swaps */
     G.matchId = 1;
@@ -624,6 +628,71 @@
     if (room) { var r = room; room = null; try { r.leave(); } catch (e) {} }
   }
 
+
+  /* ---------- chrome: mode panel, big chalk scoreboard, ping ---------- */
+  function syncChrome() {
+    hudModeEl.classList.toggle('hidden', !playing);
+    scoreEl.classList.toggle('hidden', !playing);
+    btnPause.classList.toggle('hidden', !playing);
+    if (!playing || kind !== 'online') pingEl.classList.add('hidden');
+  }
+  var hudCache = '';
+  function setText(id, t) { var e = document.getElementById(id); if (e.textContent !== t) e.textContent = t; }
+  function updateHud() {
+    if (!playing || !G) return;
+    var modeName, modeSub, nameL, nameR, scoreL, scoreR, histL, histR, rule, check = '';
+    if (gameType === 'clock') {
+      var pl = G.players[0];
+      modeName = 'Around the Clock'; modeSub = 'Hit 1 to 20 in order, then the bull';
+      nameL = 'Target'; scoreL = pl.clock === 21 ? 'BULL' : pl.clock > 21 ? '✓' : String(pl.clock);
+      nameR = 'Darts thrown'; scoreR = String(pl.dartsThrown);
+      histL = pl.clock > 1 ? 'done to ' + Math.min(pl.clock - 1, 20) : 'start on 1';
+      histR = ''; rule = 'CLOCK';
+    } else if (G.nPlayers === 2) {
+      modeName = kind === 'online' ? '501 · Online' : kind === 'duo' ? '501 · 2 players'
+        : '501 vs Computer · ' + LEVELS[level].label;
+      modeSub = 'Double out · 3 darts a turn · ' + slotName(G.cur) + ' to throw';
+      nameL = '● ' + slotName(0); nameR = '■ ' + slotName(1);
+      scoreL = String(G.players[0].rem); scoreR = String(G.players[1].rem);
+      histL = G.players[0].hist.slice(-3).join(' · ');
+      histR = G.players[1].hist.slice(-3).join(' · ');
+      rule = '501\nDOUBLE OUT';
+      var cur = G.players[G.cur];
+      if (cur.rem <= 170 && isMyTurn() && !isCpuTurn() && G.phase === 'aim' && !G.over) {
+        check = checkout(cur.rem, 3 - G.thrown);
+      }
+    } else {
+      modeName = '301 Solo'; modeSub = 'Finish on exactly zero · 3 darts a turn';
+      nameL = 'You'; scoreL = String(G.players[0].rem);
+      nameR = 'Last turn';
+      scoreR = G.players[0].hist.length ? String(G.players[0].hist[G.players[0].hist.length - 1]) : '–';
+      histL = G.players[0].hist.slice(-3).join(' · '); histR = '';
+      rule = '301\nSOLO';
+    }
+    var key = [modeName, modeSub, nameL, nameR, scoreL, scoreR, histL, histR, rule, check, G.cur, G.over].join('|');
+    if (key === hudCache) return;
+    hudCache = key;
+    setText('hud-mode-name', modeName); setText('hud-mode-sub', modeSub);
+    setText('sb-name-l', nameL); setText('sb-name-r', nameR);
+    setText('sb-score-l', scoreL); setText('sb-score-r', scoreR);
+    setText('sb-hist-l', histL); setText('sb-hist-r', histR);
+    setText('sb-rule', rule); setText('sb-check', check);
+    document.querySelector('.sb-side.left').classList.toggle('turn', G.nPlayers === 2 && G.cur === 0 && !G.over);
+    document.querySelector('.sb-side.right').classList.toggle('turn', G.nPlayers === 2 && G.cur === 1 && !G.over);
+  }
+  /* mini ping bottom-left, online only, from the direct link when there is one */
+  var pingTimer = 0;
+  function pollPing() {
+    if (!playing || kind !== 'online' || !room || !room.netStats) { pingEl.classList.add('hidden'); return; }
+    room.netStats().then(function (st) {
+      if (!playing || kind !== 'online') return;
+      if (st && st.rtt != null) {
+        pingMsEl.textContent = st.rtt + ' ms';
+        pingEl.className = st.rtt <= 100 ? '' : st.rtt <= 200 ? 'warn' : 'bad';
+      } else pingEl.classList.add('hidden');
+    }).catch(function () { pingEl.classList.add('hidden'); });
+  }
+
   /* ---------- drawing ---------- */
   var view = { w: 0, h: 0, dpr: 1 };
   var geo = {};
@@ -637,11 +706,12 @@
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
   function layout() {
-    var W = view.w, H = view.h, land = W > H * 1.15;
-    var sideW = land ? Math.min(300, W * 0.3) : 0, topH = land ? 0 : Math.min(150, H * 0.22);
-    var aw = W - sideW, ah = H - topH;
-    var R = Math.min(aw, ah) * 0.44 / (R_NUM / R_D1);
-    geo = { W: W, H: H, land: land, sideW: sideW, topH: topH, cx: sideW + aw / 2, cy: topH + ah / 2 + 4, R: R, k: R / R_D1 };
+    var W = view.w, H = view.h;
+    /* room for mode panel + scoreboard + topbar above, hint below */
+    var top = W < 700 ? 158 : 122, bottom = 46;
+    var availH = Math.max(120, H - top - bottom);
+    var R = Math.min(W / 2 - 16, availH / 2 - 4) * R_D1 / (R_NUM + 14);
+    geo = { W: W, H: H, land: W > H, cx: W / 2, cy: top + availH / 2, R: R, k: R / R_D1 };
   }
   function toScreen(mx, my) { return { x: geo.cx + mx * geo.k, y: geo.cy + my * geo.k }; }
   function toMM(x, y) { return [(x - geo.cx) / geo.k, (y - geo.cy) / geo.k]; }
@@ -649,7 +719,7 @@
   var corkDots = null;
   function wall() {
     var W = geo.W, H = geo.H, dark = isDark();
-    ctx.fillStyle = dark ? '#7a5532' : '#a97c4c';
+    ctx.fillStyle = dark ? '#6b4826' : '#96683a';
     ctx.fillRect(0, 0, W, H);
     if (!corkDots) {
       var r = rng(7); corkDots = [];
@@ -661,10 +731,21 @@
       var s = 1 + d[3] * 2.5;
       ctx.fillRect(d[0] * W, d[1] * H, s, s * (0.6 + d[2]));
     }
+    /* vertical wood planks behind the cork */
+    ctx.fillStyle = dark ? 'rgba(30,16,4,.35)' : 'rgba(70,40,12,.28)';
+    for (var px = 0; px < W; px += 118) ctx.fillRect(px, 0, 2, H);
+    ctx.fillStyle = 'rgba(255,226,180,.07)';
+    for (var px2 = 2; px2 < W; px2 += 118) ctx.fillRect(px2, 0, 2, H);
     var g = ctx.createRadialGradient(geo.cx, geo.cy - geo.R * 0.4, geo.R * 0.3, geo.cx, geo.cy, Math.max(W, H) * 0.75);
     g.addColorStop(0, 'rgba(255,230,180,.22)');
     g.addColorStop(1, dark ? 'rgba(0,0,0,.55)' : 'rgba(60,30,5,.28)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    /* skirting board and pub floorboards along the bottom */
+    var fy = H - 34;
+    ctx.fillStyle = dark ? '#2c1a0c' : '#4a2d15'; ctx.fillRect(0, fy, W, 34);
+    ctx.fillStyle = 'rgba(255,220,170,.14)'; ctx.fillRect(0, fy, W, 3);
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    for (var fx = 30; fx < W; fx += 92) ctx.fillRect(fx, fy + 4, 2, 30);
   }
   function boardSprite(c, S) {
     var k = S / 2 / (R_NUM + 14), cx = S / 2, cy = S / 2;
@@ -803,75 +884,6 @@
     else ctx.fillRect(L * 0.87, -8 * scale, 4.4 * scale, 4.4 * scale);
     ctx.restore();
   }
-  function chalkPanel(x, y, w, h) {
-    ctx.fillStyle = '#5a3a1e';
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x - 6, y - 6, w + 12, h + 12, 8); else ctx.rect(x - 6, y - 6, w + 12, h + 12);
-    ctx.fill();
-    ctx.fillStyle = '#1f2a25'; ctx.fillRect(x, y, w, h);
-    var g = ctx.createRadialGradient(x + w * 0.3, y + h * 0.4, 0, x + w * 0.3, y + h * 0.4, w * 0.6);
-    g.addColorStop(0, 'rgba(255,255,255,.06)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
-  }
-  function chalkText(t, x, y, size, color, align) {
-    ctx.font = '700 ' + size + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-    ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
-    ctx.globalAlpha = 0.35; ctx.fillStyle = color || '#f4f1e8';
-    ctx.fillText(t, x + 0.8, y + 0.6);
-    ctx.globalAlpha = 0.92; ctx.fillText(t, x, y);
-    ctx.globalAlpha = 1;
-  }
-  function drawScore() {
-    var land = geo.land;
-    var x = land ? 18 : 14, y = land ? 18 : 12;
-    var w = land ? geo.sideW - 30 : geo.W - 28 - 96;
-    var h = land ? geo.H - 36 : geo.topH - 22;
-    if (w < 60 || h < 40) return;
-    chalkPanel(x, y, w, h);
-    if (gameType === 'clock') {
-      var pl = G.players[0];
-      chalkText('Around the Clock', x + w / 2, y + 22, 16);
-      chalkText('Target: ' + (pl.clock === 21 ? 'BULL' : pl.clock > 21 ? '✓' : pl.clock),
-        x + w / 2, y + (land ? 70 : 50), land ? 34 : 26, '#ffe38a');
-      chalkText('Darts: ' + pl.dartsThrown, x + w / 2, y + (land ? 110 : 80), 16);
-      if (land) for (var n = 1; n <= 21; n++) {
-        var cx = x + 20 + ((n - 1) % 7) * (w - 40) / 6;
-        var cy = y + 150 + Math.floor((n - 1) / 7) * 34;
-        chalkText(n === 21 ? 'B' : String(n), cx, cy, 15, n < pl.clock ? '#7cf0a4' : 'rgba(244,241,232,.5)');
-        if (n < pl.clock) {
-          ctx.strokeStyle = 'rgba(124,240,164,.7)'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(cx - 10, cy + 6); ctx.lineTo(cx + 10, cy - 6); ctx.stroke();
-        }
-      }
-      return;
-    }
-    var cols = G.nPlayers;
-    for (var i = 0; i < cols; i++) {
-      var p = G.players[i], cw = w / cols, ccx = x + cw * (i + 0.5);
-      var name = cols === 2 ? TEAM[i].mark + ' ' + slotName(i) : slotName(i);
-      chalkText(name, ccx, y + 20, 16, i === G.cur && !G.over ? '#ffe38a' : '#f4f1e8');
-      chalkText(String(p.rem), ccx, y + (land ? 62 : 52), land ? 40 : 32,
-        i === G.cur && !G.over ? '#ffffff' : 'rgba(244,241,232,.7)');
-      if (land) {
-        var maxRows = Math.max(1, Math.floor((h - 160) / 24));
-        p.hist.slice(-maxRows).forEach(function (v, j) {
-          chalkText(String(v), ccx, y + 104 + j * 24, 15,
-            v === 'X' ? '#ff9a8a' : v >= 100 ? '#ffe38a' : 'rgba(244,241,232,.65)');
-        });
-      } else if (p.hist.length) {
-        chalkText('last ' + p.hist[p.hist.length - 1], ccx, y + h - 14, 13, 'rgba(244,241,232,.6)');
-      }
-    }
-    if (cols > 1) {
-      ctx.strokeStyle = 'rgba(244,241,232,.35)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(x + w / 2, y + 8); ctx.lineTo(x + w / 2, y + h - 8); ctx.stroke();
-    }
-    var cur = G.players[G.cur];
-    if (gameType === '501' && cur.rem <= 170 && isMyTurn() && !isCpuTurn() && G.phase === 'aim') {
-      var co = checkout(cur.rem, 3 - G.thrown);
-      if (co) chalkText(co, land ? x + w / 2 : geo.cx, land ? y + h - 22 : geo.topH + 14, 14, '#9fe8ff');
-    }
-  }
   function text(t, x, y, size, col, align, weight) {
     ctx.font = (weight || 700) + ' ' + size + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
@@ -915,9 +927,9 @@
     var left = 3 - G.thrown - (G.flying && !G.flying.replay ? 1 : 0);
     if (G.phase === 'replay' && G.replay) left = G.replay.lt.darts.length - G.replay.i - (G.flying ? 1 : 0);
     for (i = 0; i < Math.max(0, left); i++) {
-      drawDart(geo.W - 30 - i * 30, geo.H - 110, 1.1, 1.07, G.cur, 0);
+      drawDart(geo.W - 72 - i * 36, geo.H - 98, 1.1, 1.07, G.cur, 0);
     }
-    drawScore();
+    updateHud();
     for (i = 0; i < G.fx.length; i++) {
       var fx2 = G.fx[i];
       ctx.globalAlpha = clamp(1 - fx2.age / 1.1, 0, 1);
@@ -966,7 +978,7 @@
     store('level', level);
     store('played', (store('played') || 0) + 1);
     startEl.classList.add('hidden');
-    cornerEl.classList.remove('hidden');
+    syncChrome();
     hidePanel();
     newMatch(0);
     announceTurn();
@@ -975,7 +987,7 @@
     leaveOnline();
     playing = false; paused = false;
     hidePanel();
-    cornerEl.classList.add('hidden');
+    syncChrome();
     startEl.classList.remove('hidden');
     updateRecord();
   }
@@ -1050,6 +1062,7 @@
   canvas.addEventListener('pointercancel', function (e) { pointerEnd(e, true); });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && fsElement()) return; /* Esc exits fullscreen, no pause */
     if (e.key === 'Escape' || e.key.toLowerCase() === 'p') {
       if (panelOpen && panelKind === 'pause') { hidePanel(); e.preventDefault(); return; }
       if (playing && !panelOpen) { pauseGame(); e.preventDefault(); }
@@ -1110,6 +1123,32 @@
   });
   syncSound(); updateRecord();
 
+
+  /* fullscreen: red button in-game, also in the menu. Safari iPhone has no
+     element fullscreen: button hidden; a refused request hides it too. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', function () { syncFs(); setTimeout(resize, 60); });
+  document.addEventListener('webkitfullscreenchange', function () { syncFs(); setTimeout(resize, 60); });
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur(); sClick();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       hiddenSince = performance.now();
@@ -1166,6 +1205,8 @@
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (playing && (!paused || kind === 'online') && (!panelOpen || kind === 'online')) update(dt);
     if (kind === 'online' && room && playing) {
+      pingTimer -= dt;
+      if (pingTimer <= 0) { pingTimer = 2; pollPing(); }
       beatTimer -= dt;
       if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} }
       var silent = (now - lastPeerSeen) / 1000;
@@ -1185,7 +1226,7 @@
   function arrange(n) {
     playing = true; paused = false;
     startEl.classList.add('hidden');
-    cornerEl.classList.remove('hidden');
+    syncChrome();
     hidePanel();
     if (n === 2) {
       kind = 'solo'; gameType = 'clock';

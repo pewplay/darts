@@ -6,14 +6,15 @@ Throw darts at a regulation board: play 501 vs the computer, a friend or online,
 
 ## How to play
 
-Drag over the board to aim and release to throw; hold still for a moment to steady your hand. Each turn has three darts. In 501 and 301 subtract your score from the total and finish on exactly zero; in 501 the last dart must be a double.
+Drag over the board to aim and release to throw; hold still for a moment to steady your hand. The chalk scoreboard sits across the top, the red button top-right is fullscreen, and online the ping sits bottom-left. Each turn has three darts. In 501 and 301 subtract your score from the total and finish on exactly zero; in 501 the last dart must be a double.
 
 | Input | Action |
 |---|---|
 | Drag | Aim the dart |
 | Release | Throw |
 | Arrow keys and Space | Aim and throw with the keyboard |
-| Esc / P | Pause |
+| Esc / P | Pause (Esc leaves fullscreen first) |
+| Red button (top-right) | Fullscreen |
 
 ## Run it locally
 
