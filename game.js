@@ -461,6 +461,35 @@
     if (!room || room.isHost || !G) return;
     if (msg.k === 'again') { againPeer = true; checkRematch(); }
   }
+  // Firebase RTDB drops null/false/empty arrays and returns sparse arrays
+  // as objects: hist [[180], []] arrives with no second entry at all.
+  // Normalize every array/default before touching the snapshot.
+  function asList(v) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') return Object.keys(v).sort(function (a, b) { return a - b; }).map(function (k) { return v[k]; });
+    return [];
+  }
+  function asPair(v, fill) {
+    var out = [fill, fill];
+    if (Array.isArray(v)) { if (v[0] != null) out[0] = v[0]; if (v[1] != null) out[1] = v[1]; }
+    else if (v && typeof v === 'object') { if (v[0] != null) out[0] = v[0]; if (v[1] != null) out[1] = v[1]; }
+    return out;
+  }
+  function normalizeSnap(snap) {
+    snap.rem = asPair(snap.rem, 501);
+    var hist = snap.hist;
+    snap.hist = [asList(hist && hist[0]), asList(hist && hist[1])];
+    snap.dartsThrown = asPair(snap.dartsThrown, 0);
+    snap.first = snap.first || 0; snap.cur = snap.cur || 0;
+    snap.winner = snap.winner == null ? -1 : snap.winner;
+    snap.over = !!snap.over;
+    if (snap.lastTurn) {
+      snap.lastTurn.darts = asList(snap.lastTurn.darts);
+      snap.lastTurn.bust = !!snap.lastTurn.bust;
+      snap.lastTurn.slot = snap.lastTurn.slot || 0;
+    }
+    return snap;
+  }
   function applyAuth(snap) {
     G.matchId = snap.matchId; G.turnNo = snap.turnNo; G.first = snap.first;
     G.players[0].rem = snap.rem[0]; G.players[1].rem = snap.rem[1];
@@ -477,6 +506,7 @@
   }
   function applySnapshot(snap, force) {
     if (!snap || snap.seq <= appliedSeq) return;
+    normalizeSnap(snap);
     if (room && room.isHost) { appliedSeq = snap.seq; return; }
     if (G && G.phase === 'replay' && !force) { pendingSnap = snap; return; }
     appliedSeq = snap.seq;
