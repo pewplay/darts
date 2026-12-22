@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Darts",
-  "description": "Throw darts at a regulation board: play 501 vs the computer, a friend or online, practise 301 or go Around the Clock. Free darts game in your browser.",
-  "about": "Darts puts a full-size regulation dartboard on a cork wall under a warm pub spotlight, complete with metal wires, sisal fibres and a chalk scoreboard across the top. The red button top-right is fullscreen, and online the ping sits bottom-left. Every segment scores exactly as it does on a real board: the thin outer ring doubles a number, the inner ring triples it, and the bullseye is worth 50.\n\nAiming feels like holding a real dart. Drag to move the sight and you will notice your hand drifting gently. Keep your finger still and the wobble settles down for a moment, but hold too long and your arm starts to tire. Release to throw.\n\nIn 501 you race from 501 down to exactly zero, and the final dart must land in a double. Play a pub player, a league regular or a pro who loves the treble twenty, share one device with a friend, or play online with a code or a quick match. The 301 solo mode is perfect for practice, and Around the Clock asks you to hit every number from 1 to 20 in order and then the bull.",
-  "howToPlay": "Drag over the board to aim and release to throw; hold still for a moment to steady your hand. Each turn has three darts. In 501 and 301 subtract your score from the total and finish on exactly zero; in 501 the last dart must be a double.",
+  "seoTitle": "Darts: Free 501 Game Online, 2 Player or CPU",
+  "description": "Darts online for free: play 501 against the computer, a friend or an online rival, practise with 301 or take on Around the Clock in your browser.",
+  "about": "Darts puts a full-size regulation dartboard on a cork wall under a warm pub spotlight, complete with metal wires, sisal fibres and a chalk scoreboard across the top. Every segment scores exactly as it does on a real board: the thin outer ring doubles a number, the inner ring triples it, and the bullseye is worth 50.\n\nAiming feels like holding a real dart. Drag to move the sight and you will notice your hand drifting gently. Keep your finger still and the wobble settles down for a moment, but hold too long and your arm starts to tire. Release to throw.\n\nIn 501 you race from 501 down to exactly zero, and the final dart must land in a double. Play a pub player, a league regular or a pro who loves the treble twenty, share one device with a friend, or play online with a code or a quick match. The 301 solo mode is perfect for practice, and Around the Clock asks you to hit every number from 1 to 20 in order and then the bull.",
+  "howToPlay": "In Darts your goal is to score points on a regulation board and, in 501 or 301, bring your total down to exactly zero. Drag over the board to aim and release to throw, or use the arrow keys and Space. Hold still for a moment to steady your hand, but not too long, or your arm tires. Each turn has three darts.\n\nOuter ring hits double a number, inner ring hits triple it, the outer bull is 25 and the bullseye is 50. In 501 the last dart must be a double. Going below zero, leaving 1, or reaching zero without a double in 501 is a bust. You can face the computer, a friend or an online player. 301 solo suits practice, and Around the Clock asks for 1 to 20 in order, then the bull.",
   "controls": [
     {
       "input": "Drag",
@@ -34,6 +35,10 @@
   ],
   "faq": [
     {
+      "question": "What are the rules of 501 in Darts?",
+      "answer": "Each player starts at 501 and takes three darts per turn, subtracting the points scored. You must finish on exactly zero with a double. A bust returns your score to where the turn began."
+    },
+    {
       "question": "Is Darts free to play?",
       "answer": "Yes. Darts is free and runs in your browser, with no download or account needed."
     },
@@ -47,7 +52,7 @@
     },
     {
       "question": "Can I play Darts with a friend?",
-      "answer": "Yes. Two players can alternate turns on one device, or play 501 online with a six-character code or a quick match. You can also play against the computer at three levels. Online, a small ping readout sits in the bottom-left corner."
+      "answer": "Yes. Two players can alternate turns on one device, or play 501 online with a six-character code or a quick match. You can also play against the computer at three levels."
     }
   ],
   "category": "Sports",
